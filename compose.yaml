@@ -1,0 +1,32 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver-findly
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    restart: unless-stopped
+
+  flyway:
+    image: flyway/flyway:latest
+    container_name: flyway-findly
+    depends_on:
+      - sqlserver
+    command: >
+      -url="jdbc:sqlserver://sqlserver:1433;databaseName=findly_db;encrypt=true;trustServerCertificate=true;"
+      -user=sa
+      -password=${MSSQL_SA_PASSWORD}
+      -locations=filesystem:/flyway/sql
+      -connectRetries=10
+      migrate
+    volumes:
+      - ./database/migrations:/flyway/sql
+    restart: "no"
+
+volumes:
+  sqlserver_data:
