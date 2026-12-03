@@ -1,4 +1,16 @@
+using backend.Data;
+using backend.Repositories;
+using backend.Repositories.impl;
+using backend.Services;
+using backend.Services.impl;
+
 var builder = WebApplication.CreateBuilder(args);
+//Dependecies Inyecction
+builder.Services.AddScoped<IObjetoEstadoRepository, ObjetoEstadoRepositoryImpl>();
+builder.Services.AddScoped<IObjetoEstadoService, ObjetoEstadoServiceImpl>();
+
+//DB
+builder.Services.AddScoped<ConexionBD>();
 
 // Add services to the container.
 
