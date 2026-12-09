@@ -1,0 +1,29 @@
+:root {
+  --findly-bg: #faf8f6;
+  --findly-surface: #ffffff;
+  --findly-surface-muted: #f4f0ec;
+  --findly-border: #e8e2dc;
+  --findly-text: #1c1917;
+  --findly-text-muted: #6b625b;
+  --findly-primary: #5c162e;
+  --findly-primary-hover: #461022;
+  --findly-primary-soft: #f7ecee;
+  --findly-badge-perdido-bg: #f4f1ed;
+  --findly-badge-reservado-bg: #f6ebd9;
+  --findly-badge-entregado-bg: #e3f1e8;
+  --findly-badge-eliminado-bg: #f1e6e8;
+  --findly-radius-sm: 8px;
+  --findly-radius-md: 12px;
+  --findly-radius-lg: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--findly-bg);
+  color: var(--findly-text);
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
