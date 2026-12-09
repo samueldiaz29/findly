@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 //Dependecies Inyecction
 builder.Services.AddScoped<IObjetoEstadoRepository, ObjetoEstadoRepositoryImpl>();
 builder.Services.AddScoped<IObjetoEstadoService, ObjetoEstadoServiceImpl>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepositoryImpl>();
 
 //DB
 builder.Services.AddScoped<ConexionBD>();
