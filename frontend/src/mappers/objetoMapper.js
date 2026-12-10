@@ -27,6 +27,7 @@ export function mapObjeto(item = {}) {
     nombre: value(item, "nombre", "Nombre", "titulo", "Titulo") ?? "Objeto sin nombre",
     descripcion: value(item, "descripcion", "Descripcion") ?? "No se registró una descripción para este objeto.",
     estado,
+    estadoId: value(item, "estadoId", "EstadoId") ?? "",
     estadoNombre: statusLabel,
     categoriaId: value(item, "categoriaId", "CategoriaId") ?? "",
     categoriaNombre: value(item, "categoriaNombre", "CategoriaNombre") ?? "",

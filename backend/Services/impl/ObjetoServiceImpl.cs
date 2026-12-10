@@ -30,13 +30,16 @@ public class ObjetoServiceImpl : IObjetoService
         return ApiResponse<Objeto>.Ok(objeto, "Objeto registrado correctamente.");
     }
 
-    public async Task<ApiResponse<List<Objeto>>> BuscarDisponiblesAsync(int? categoriaId, string? texto)
+    public async Task<ApiResponse<List<Objeto>>> BuscarDisponiblesAsync(int? categoriaId, int? estadoId, string? texto)
     {
-        int? estadoPerdidoId = await _objetoRepository.ObtenerEstadoIdAsync("Perdido");
-        if (estadoPerdidoId is null)
-            return ApiResponse<List<Objeto>>.Fail("No está configurado el estado Perdido.");
+        if (estadoId is null)
+        {
+            estadoId = await _objetoRepository.ObtenerEstadoIdAsync("Perdido");
+            if (estadoId is null)
+                return ApiResponse<List<Objeto>>.Fail("No está configurado el estado Perdido.");
+        }
 
-        var objetos = await _objetoRepository.BuscarAsync(categoriaId, estadoPerdidoId, texto);
+        var objetos = await _objetoRepository.BuscarAsync(categoriaId, estadoId, texto);
         return ApiResponse<List<Objeto>>.Ok(objetos);
     }
 }

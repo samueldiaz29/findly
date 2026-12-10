@@ -12,7 +12,7 @@ export default function useObjetos() {
     setLoading(true); setError("");
     const applyFilters = (rows) => rows.filter((item) =>
       (!filters.nombre || item.nombre.toLocaleLowerCase().includes(filters.nombre.trim().toLocaleLowerCase())) &&
-      (filters.estado === "Todos" || item.estadoNombre.toLocaleLowerCase() === filters.estado.toLocaleLowerCase())
+      (filters.estado === "Todos" || String(item.estadoId) === String(filters.estado))
     );
     try {
       const result = await getObjetos(filters);
@@ -30,7 +30,7 @@ export default function useObjetos() {
     getCategorias().then(setCategorias).catch((err) => setError(err.message));
     getEstados().then(setEstados).catch((err) => setError(err.message));
   }, []);
-  const search = useCallback((event, overrides = {}) => { event?.preventDefault(); const next = { nombre: overrides.nombre ?? nombre, estado: overrides.estado ?? estadoSeleccionado, categoriaId: overrides.categoriaId ?? categoriaSeleccionada }; setQuery(next); load(next); }, [nombre, estadoSeleccionado, categoriaSeleccionada, load]);
+  const search = useCallback((event, overrides = {}) => { event?.preventDefault(); const selectedState = overrides.estado ?? estadoSeleccionado; const selectedStateId = selectedState === "Todos" ? "Todos" : (estados.find((state) => String(state.id) === String(selectedState) || state.nombre.toLocaleLowerCase() === String(selectedState).toLocaleLowerCase())?.id ?? selectedState); const next = { nombre: overrides.nombre ?? nombre, estado: String(selectedStateId), categoriaId: overrides.categoriaId ?? categoriaSeleccionada }; setQuery(next); load(next); }, [nombre, estadoSeleccionado, categoriaSeleccionada, estados, load]);
   const counts = useMemo(() => Object.fromEntries(["perdido", "reservado", "entregado", "eliminado"].map((status) => [status, sourceItems.filter((item) => item.estado === status).length])), [sourceItems]);
   const clear = useCallback(() => { setNombre(""); setEstadoSeleccionado("Todos"); setCategoriaSeleccionada("Todos"); const next = { nombre: "", estado: "Todos", categoriaId: "Todos" }; setQuery(next); load(next); }, [load]);
   return { items, counts, nombre, setNombre, estadoSeleccionado, setEstadoSeleccionado, categoriaSeleccionada, categorias, estados, setCategoriaSeleccionada, loading, error, search, clear };

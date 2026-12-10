@@ -74,6 +74,7 @@ export async function getObjetos({ nombre = "", estado = "Todos", categoriaId = 
   const params = new URLSearchParams();
   if (nombre.trim()) params.set("texto", nombre.trim());
   if (categoriaId && categoriaId !== "Todos") params.set("categoriaId", categoriaId);
+  if (estado && estado !== "Todos") params.set("estadoId", estado);
   const path = `/api/v1/objetos${params.size ? `?${params}` : ""}`;
   const response = await fetch(`${API_BASE_URL}${path}`, { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`La API respondió con el error ${response.status}.`);
