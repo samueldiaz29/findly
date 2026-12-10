@@ -15,8 +15,6 @@ export default function CrudPage({ config, records, setRecords }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setApiError("");
     getRecords(config.apiPath, config.codePrefix)
       .then((items) => {
         if (!cancelled) setRecords(items);

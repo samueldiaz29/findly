@@ -1,6 +1,8 @@
 import { useState } from "react";
 import Topbar from "./components/Topbar";
 import CrudPage from "./components/CrudPage";
+import LoginPage from "./components/LoginPage";
+import { useAuth } from "./components/useAuth";
 
 const stateConfig = {
   key: "states",
@@ -25,6 +27,7 @@ const categoryConfig = {
 };
 
 export default function App() {
+  const { isAuthenticated } = useAuth();
   const [activeModule, setActiveModule] = useState("states");
   const [states, setStates] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -33,6 +36,8 @@ export default function App() {
     ...(activeModule === "states" ? stateConfig : categoryConfig),
     onSwitch: setActiveModule,
   };
+
+  if (!isAuthenticated) return <LoginPage />;
 
   return (
     <div className="app-shell">
