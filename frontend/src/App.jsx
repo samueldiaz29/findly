@@ -7,6 +7,7 @@ import ObjetosCatalogo from "./components/ObjetosCatalogo";
 import RegistrarObjeto from "./components/RegistrarObjeto";
 import { Link, Route, Routes } from "react-router-dom";
 import ObjetoDetalle from "./components/ObjetoDetalle";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 const stateConfig = {
   key: "states",
@@ -47,9 +48,9 @@ export default function App() {
     <Routes>
       <Route path="/" element={<ObjetosCatalogo />} />
       <Route path="/objetos" element={<ObjetosCatalogo />} />
-      <Route path="/objetos/nuevo" element={<RegistrarObjeto />} />
+      <Route path="/objetos/nuevo" element={<ProtectedRoute allowedRoles={["Admin"]}><RegistrarObjeto /></ProtectedRoute>} />
       <Route path="/objetos/:id" element={<ObjetoDetalle />} />
-      <Route path="/gestion/*" element={<div className="app-shell"><Topbar /><CrudPage key={activeModule} config={config} records={activeModule === "states" ? states : categories} setRecords={activeModule === "states" ? setStates : setCategories} /><footer className="app-footer">Findly · Administración de maestras</footer></div>} />
+      <Route path="/gestion/*" element={<ProtectedRoute allowedRoles={["Admin"]}><div className="app-shell"><Topbar /><CrudPage key={activeModule} config={config} records={activeModule === "states" ? states : categories} setRecords={activeModule === "states" ? setStates : setCategories} /><footer className="app-footer">Findly · Administración de maestras</footer></div></ProtectedRoute>} />
       <Route path="*" element={<CatalogMessage title="Página no encontrada" />} />
     </Routes>
   );
