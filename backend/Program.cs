@@ -13,6 +13,8 @@ builder.Services.AddScoped<IObjetoEstadoRepository, ObjetoEstadoRepositoryImpl>(
 builder.Services.AddScoped<IObjetoEstadoService, ObjetoEstadoServiceImpl>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepositoryImpl>();
 builder.Services.AddScoped<IAuthService, AuthServiceImpl>();
+builder.Services.AddScoped<IObjetoCategoriaRepository, ObjetoCategoriaRepositoryImpl>();
+builder.Services.AddScoped<IObjetoCategoriaService, ObjetoCategoriaServiceImpl>();
 
 //DB
 builder.Services.AddScoped<ConexionBD>();
