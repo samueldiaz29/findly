@@ -7,7 +7,7 @@ export default function CatalogNavbar() {
   const { user, logout, isAdmin } = useAuth();
   return <header className="catalog-nav"><div className="catalog-nav-inner">
     <Link to="/" className="catalog-brand"><span>Findly</span><i>/</i><small>Objetos que vuelven</small></Link>
-    <nav className="catalog-tabs" aria-label="Secciones"><Link className="selected" to="/">Objetos</Link><Link to="/?estado=Entregado">Entregados</Link><Link to="/?estado=Reservado">Reservas</Link></nav>
+    <nav className="catalog-tabs" aria-label="Secciones"><Link className="selected" to="/">Objetos</Link>{isAdmin && <Link to="/?estado=Entregado">Entregados</Link>}</nav>
     <div className="catalog-actions">{isAdmin && <Link to="/gestion" className="management-link">Vista de gestión</Link>}<span className="catalog-user">{user?.nombreCompleto || user?.correo}</span><button className="logout-button" type="button" onClick={logout}>{exitIcon}<span>Salir</span></button></div>
   </div></header>;
 }

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getCategorias, getEstados, getObjetos } from "../services/objetosService";
+import { useAuth } from "../components/useAuth";
 
 export default function useObjetos() {
+  const { isAdmin } = useAuth();
   const [items, setItems] = useState([]); const [sourceItems, setSourceItems] = useState([]);
   const [nombre, setNombre] = useState(""); const [estadoSeleccionado, setEstadoSeleccionado] = useState("Todos");
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState("Todos");
@@ -11,6 +13,7 @@ export default function useObjetos() {
   const load = useCallback(async (filters = { nombre: "", estado: "Todos" }) => {
     setLoading(true); setError("");
     const applyFilters = (rows) => rows.filter((item) =>
+      (isAdmin || item.estado === "perdido") &&
       (!filters.nombre || item.nombre.toLocaleLowerCase().includes(filters.nombre.trim().toLocaleLowerCase())) &&
       (filters.estado === "Todos" || String(item.estadoId) === String(filters.estado))
     );
@@ -24,7 +27,7 @@ export default function useObjetos() {
       setItems([]);
     }
     finally { setLoading(false); }
-  }, []);
+  }, [isAdmin]);
   useEffect(() => { Promise.resolve().then(() => load()); }, [load]);
   useEffect(() => {
     getCategorias().then(setCategorias).catch((err) => setError(err.message));
