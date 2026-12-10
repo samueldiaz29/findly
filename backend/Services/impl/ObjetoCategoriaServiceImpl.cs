@@ -52,7 +52,7 @@ public class ObjetoCategoriaServiceImpl : IObjetoCategoriaService
         category.Descripcion = item.Descripcion ?? category.Descripcion;
 
         var isUpdatedCategory = await _objetoCategoriaRepository.Update(category);
-        if(!isUpdatedCategory)
+        if (!isUpdatedCategory)
             return ApiResponse<bool>.Fail($"Error al actualizar categoria con id {id}");
 
         return ApiResponse<bool>.Ok(isUpdatedCategory, "Categoria actualizada correctamente");

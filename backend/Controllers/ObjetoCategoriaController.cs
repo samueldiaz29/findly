@@ -54,7 +54,7 @@ namespace backend.Controllers
         public async Task<IActionResult> Update(int id, [FromBody] ObjetoCategoriaRq request)
         {
             var updatedCategory = await _objetoCategoriaService.Update(id, toEntity(request));
-            if(!updatedCategory.Success)
+            if (!updatedCategory.Success)
                 return NotFound(updatedCategory);
 
             return Ok(updatedCategory);

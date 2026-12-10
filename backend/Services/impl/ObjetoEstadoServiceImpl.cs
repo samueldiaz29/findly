@@ -58,7 +58,7 @@ public class ObjetoEstadoServiceImpl : IObjetoEstadoService
         estado.Nombre = item.Nombre ?? estado.Nombre;
 
         var isUpdatedStatus = await _objetoEstadoRepository.Update(estado);
-        if(!isUpdatedStatus)
+        if (!isUpdatedStatus)
             return ApiResponse<bool>.Fail($"Error al actualizar estado con id {id}");
 
         return ApiResponse<bool>.Ok(isUpdatedStatus, "Estado actualizado correctamente");

@@ -1,0 +1,105 @@
+appsettings.json
+
+# ==============================
+# .NET / ASP.NET Core
+# ==============================
+
+[Bb]in/
+[Oo]bj/
+[Ll]ogs/
+wwwroot/lib/
+
+# Archivos compilados
+*.dll
+*.exe
+*.pdb
+*.cache
+
+# Publicaciones
+publish/
+[Pp]ublish/
+artifacts/
+
+# ==============================
+# Visual Studio
+# ==============================
+
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ==============================
+# Visual Studio Code
+# ==============================
+
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/settings.json
+
+# ==============================
+# JetBrains
+# ==============================
+
+.idea/
+*.sln.iml
+
+# ==============================
+# Configuración y secretos
+# ==============================
+
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+.env
+.env.*
+!.env.example
+
+# Certificados y claves
+*.pfx
+*.p12
+*.key
+*.pem
+*.cer
+
+# ==============================
+# SQL Server
+# ==============================
+
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.trn
+*.bacpac
+
+# ==============================
+# Sistema operativo
+# ==============================
+
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==============================
+# Pruebas y cobertura
+# ==============================
+
+TestResults/
+coverage/
+coverage.*
+*.coverage
+*.coveragexml
+
+# ==============================
+# Otros
+# ==============================
+
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
