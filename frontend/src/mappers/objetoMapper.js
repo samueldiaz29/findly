@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "../api/apiUtil";
+
 const value = (source, ...keys) => keys.map((key) => source?.[key]).find((item) => item !== undefined && item !== null && item !== "");
 
 export function formatObjetoDate(input) {
@@ -22,9 +24,17 @@ export function mapObjeto(item = {}) {
     id: value(item, "id", "Id", "objetoId", "ObjetoId") ?? crypto.randomUUID(),
     nombre: value(item, "nombre", "Nombre", "titulo", "Titulo") ?? "Objeto sin nombre",
     estado,
+    estadoNombre: rawStatus,
+    categoriaId: value(item, "categoriaId", "CategoriaId") ?? "",
+    categoriaNombre: value(item, "categoriaNombre", "CategoriaNombre") ?? "",
     ubicacion: value(item, "ubicacion", "Ubicacion", "lugarHallazgo", "LugarHallazgo") ?? "Ubicación no disponible",
     fecha: formatObjetoDate(date),
-    imagenUrl: value(item, "imagenUrl", "ImagenUrl", "fotoUrl", "FotoUrl") ?? "",
+    imagenUrl: normalizeImageUrl(value(item, "imagenUrl", "ImagenUrl", "fotoUrl", "FotoUrl") ?? ""),
     registradoEn: date ? new Date(date).getTime() : 0,
   };
+}
+
+function normalizeImageUrl(url) {
+  if (!url || /^https?:\/\//i.test(url) || url.startsWith("data:")) return url;
+  return new URL(url, `${API_BASE_URL}/`).toString();
 }
