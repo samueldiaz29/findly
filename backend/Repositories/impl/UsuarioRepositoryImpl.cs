@@ -185,7 +185,7 @@ public class UsuarioRepositoryImpl : IUsuarioRepository
         int rowsAffected = await command.ExecuteNonQueryAsync();
         if (rowsAffected == 0)
         {
-            
+
             const string checkRolSql = "SELECT COUNT(1) FROM dbo.roles WHERE Nombre = @NombreRol AND Activo = 1;";
             await using var checkCmd = new SqlCommand(checkRolSql, connection);
             checkCmd.Parameters.Add("@NombreRol", SqlDbType.NVarChar, 50).Value = nombreRol.Trim();
