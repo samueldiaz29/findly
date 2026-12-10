@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "./useAuth";
 import useObjetos from "../hooks/useObjetos";
 import "../styles/objetos.css";
@@ -11,7 +11,7 @@ const Icons = {
 };
 
 export default function ObjetosCatalogo() {
-  const catalog = useObjetos(); const { user, logout, isAdmin } = useAuth(); const navigate = useNavigate();
+  const catalog = useObjetos(); const { user, logout, isAdmin } = useAuth();
   return <div className="catalog-shell">
     <header className="catalog-nav"><div className="catalog-nav-inner">
       <Link to="/" className="catalog-brand"><span>Findly</span><i>/</i><small>Objetos que vuelven</small></Link>
@@ -19,7 +19,7 @@ export default function ObjetosCatalogo() {
       <div className="catalog-actions">{isAdmin && <Link to="/gestion" className="management-link">Vista de gestión</Link>}<span className="catalog-user">{user?.nombreCompleto || user?.correo}</span><button className="logout-button" onClick={logout}>{Icons.exit}<span>Salir</span></button></div>
     </div></header>
     <main className="catalog-main">
-      <section className="catalog-hero"><div><p className="catalog-eyebrow">UN LUGAR PARA REENCONTRAR</p><h1>Encuentra lo que<br className="desktop-break"/> te hace falta.</h1><p className="catalog-subtitle">Busca, reconoce y recupera. Tu próximo reencuentro empieza aquí.</p></div><button className="catalog-primary register-button" onClick={() => navigate("/objetos/nuevo")}><b>+</b> Registrar objeto</button></section>
+      <section className="catalog-hero"><div><p className="catalog-eyebrow">UN LUGAR PARA REENCONTRAR</p><h1>Encuentra lo que<br className="desktop-break"/> te hace falta.</h1><p className="catalog-subtitle">Busca, reconoce y recupera. Tu próximo reencuentro empieza aquí.</p></div><Link className="catalog-primary register-button" to="/objetos/nuevo"><b>+</b> Registrar objeto</Link></section>
       <section className="stats-bar" aria-label="Resumen de objetos">{[["perdido","Perdidos","Disponibles para reservar"],["reservado","Reservados","En espera de recogida"],["entregado","Entregados","De vuelta con su dueño"],["eliminado","Eliminados","Fuera del catálogo activo"]].map(([key,label,desc])=><div className={`stat stat-${key}`} key={key}><strong>{catalog.counts[key] ?? 0}</strong><div><b>{label}</b><small>{desc}</small></div></div>)}</section>
       <section className="explore" id="objetos"><div className="explore-title"><h2>Explora los objetos</h2><span>Objetos de la comunidad</span></div>
         <form className="catalog-filter" onSubmit={catalog.search}><label className="catalog-field name-field"><span>Nombre del objeto</span><div className="input-wrap">{Icons.search}<input value={catalog.nombre} onChange={(e)=>catalog.setNombre(e.target.value)} placeholder="¿Qué estás buscando?"/></div></label><label className="catalog-field"><span>Estado</span><select value={catalog.estadoSeleccionado} onChange={(e)=>catalog.setEstadoSeleccionado(e.target.value)}>{statuses.map((status)=><option key={status} value={status}>{status === "Todos" ? "Todos los estados" : status}</option>)}</select></label><button className="catalog-primary search-button" type="submit">{Icons.search} Buscar</button></form>

@@ -1,6 +1,49 @@
 import { API_BASE_URL } from "../api/apiUtil";
 import { mapObjeto } from "../mappers/objetoMapper";
 
+export function toObjetoRequest({ titulo, descripcion, lugarHallazgo, fechaHallazgo, imagenUrl, categoriaId }) {
+  return {
+    Titulo: titulo.trim(),
+    Descripcion: descripcion.trim(),
+    LugarHallazgo: lugarHallazgo.trim(),
+    FechaHallazgo: `${fechaHallazgo}T00:00:00`,
+    ImagenUrl: imagenUrl?.trim() || null,
+    CategoriaId: Number(categoriaId),
+  };
+}
+
+async function readApiMessage(response) {
+  const payload = await response.json().catch(() => null);
+  if (payload) {
+    const errors = payload.errors ?? payload.Errors;
+    if (errors) {
+      const messages = Object.values(errors).flat().filter(Boolean);
+      if (messages.length) return messages.join(" ");
+    }
+    return payload.message ?? payload.Message ?? payload.title ?? `No se pudo registrar el objeto (${response.status}).`;
+  }
+  return `No se pudo registrar el objeto (${response.status}).`;
+}
+
+export async function getCategorias() {
+  const response = await fetch(`${API_BASE_URL}/api/v1/ObjetoCategoria/all`, { headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error(`No se pudieron cargar las categorías (${response.status}).`);
+  const payload = await response.json();
+  const root = payload?.data ?? payload?.Data ?? payload;
+  const rows = Array.isArray(root) ? root : root?.items ?? root?.Items ?? [];
+  return rows.map((item) => ({ id: item.id ?? item.Id ?? item.categoriaId ?? item.CategoriaId, nombre: item.nombre ?? item.Nombre })).filter((item) => item.id && item.nombre);
+}
+
+export async function createObjeto(request, token) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/objetos`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(request),
+  });
+  if (!response.ok) throw new Error(await readApiMessage(response));
+  return response.status === 204 ? null : response.json().catch(() => null);
+}
+
 export async function getObjetos({ nombre = "", estado = "Todos" } = {}) {
   const params = new URLSearchParams();
   if (nombre.trim()) params.set("texto", nombre.trim());
