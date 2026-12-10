@@ -1,0 +1,30 @@
+const value = (source, ...keys) => keys.map((key) => source?.[key]).find((item) => item !== undefined && item !== null && item !== "");
+
+export function formatObjetoDate(input) {
+  if (!input) return "Fecha no disponible";
+  const date = new Date(input);
+  if (Number.isNaN(date.getTime())) return "Fecha no disponible";
+  const now = new Date();
+  const time = new Intl.DateTimeFormat("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
+  const sameDay = date.toDateString() === now.toDateString();
+  const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
+  if (sameDay) return `Hoy, ${time}`;
+  if (date.toDateString() === yesterday.toDateString()) return `Ayer, ${time}`;
+  const dayMonth = new Intl.DateTimeFormat("es-PE", { day: "2-digit", month: "short" }).format(date).replace(".", "");
+  return `${dayMonth}, ${time}`;
+}
+
+export function mapObjeto(item = {}) {
+  const rawStatus = String(value(item, "estado", "Estado", "nombreEstado", "NombreEstado", "estadoNombre", "EstadoNombre") ?? "Perdido").toLowerCase();
+  const estado = rawStatus.includes("reserv") ? "reservado" : rawStatus.includes("entreg") ? "entregado" : rawStatus.includes("elimin") ? "eliminado" : "perdido";
+  const date = value(item, "fechaRegistro", "FechaRegistro", "fechaCreacion", "FechaCreacion", "createdAt", "CreatedAt");
+  return {
+    id: value(item, "id", "Id", "objetoId", "ObjetoId") ?? crypto.randomUUID(),
+    nombre: value(item, "nombre", "Nombre", "titulo", "Titulo") ?? "Objeto sin nombre",
+    estado,
+    ubicacion: value(item, "ubicacion", "Ubicacion", "lugarHallazgo", "LugarHallazgo") ?? "Ubicación no disponible",
+    fecha: formatObjetoDate(date),
+    imagenUrl: value(item, "imagenUrl", "ImagenUrl", "fotoUrl", "FotoUrl") ?? "",
+    registradoEn: date ? new Date(date).getTime() : 0,
+  };
+}
