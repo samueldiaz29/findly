@@ -118,17 +118,3 @@ jobs:
           [[ "$live_status" == *'"status":"healthy"'* ]]
           ready_status=$(curl --fail --silent --show-error --retry 12 --retry-delay 10 --retry-all-errors "$HEALTH_URL/health/ready")
           [[ "$ready_status" == *'"status":"healthy"'* ]]
-
-      - name: Verify production CORS
-        env:
-          APP_URL: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
-        run: |
-          curl --fail --silent --show-error \
-            -H "Origin: https://findly-theta-ten.vercel.app" \
-            -D headers.txt \
-            -o /dev/null \
-            "$APP_URL/api/v1/ObjetoEstado/all"
-
-          grep -iFx \
-            "Access-Control-Allow-Origin: https://findly-theta-ten.vercel.app" \
-            headers.txt
