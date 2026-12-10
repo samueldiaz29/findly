@@ -34,6 +34,18 @@ export async function getCategorias() {
   return rows.map((item) => ({ id: item.id ?? item.Id ?? item.categoriaId ?? item.CategoriaId, nombre: item.nombre ?? item.Nombre })).filter((item) => item.id && item.nombre);
 }
 
+export async function getEstados() {
+  const response = await fetch(`${API_BASE_URL}/api/v1/ObjetoEstado/all`, { headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error(`No se pudieron cargar los estados (${response.status}).`);
+  const payload = await response.json();
+  const root = payload?.data ?? payload?.Data ?? payload;
+  const rows = Array.isArray(root) ? root : root?.items ?? root?.Items ?? [];
+  return rows.map((item) => ({
+    id: item.id ?? item.Id ?? item.estadoId ?? item.EstadoId,
+    nombre: item.nombre ?? item.Nombre,
+  })).filter((item) => item.id && item.nombre);
+}
+
 export async function createObjeto(request, token) {
   const response = await fetch(`${API_BASE_URL}/api/v1/objetos`, {
     method: "POST",
@@ -44,10 +56,24 @@ export async function createObjeto(request, token) {
   return response.status === 204 ? null : response.json().catch(() => null);
 }
 
-export async function getObjetos({ nombre = "", estado = "Todos" } = {}) {
+export async function uploadObjetoImage(file, token) {
+  const body = new FormData();
+  body.append("imagen", file);
+  const response = await fetch(`${API_BASE_URL}/api/v1/objetos/imagenes`, {
+    method: "POST",
+    headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+    body,
+  });
+  if (!response.ok) throw new Error(await readApiMessage(response));
+  const payload = await response.json();
+  const data = payload?.data ?? payload?.Data ?? payload;
+  return data?.imagenUrl ?? data?.ImagenUrl ?? "";
+}
+
+export async function getObjetos({ nombre = "", estado = "Todos", categoriaId = "Todos" } = {}) {
   const params = new URLSearchParams();
   if (nombre.trim()) params.set("texto", nombre.trim());
-  if (estado && estado !== "Todos") params.set("estado", estado);
+  if (categoriaId && categoriaId !== "Todos") params.set("categoriaId", categoriaId);
   const path = `/api/v1/objetos${params.size ? `?${params}` : ""}`;
   const response = await fetch(`${API_BASE_URL}${path}`, { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`La API respondió con el error ${response.status}.`);

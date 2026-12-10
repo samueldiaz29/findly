@@ -5,6 +5,7 @@ using backend.Models;
 using backend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
 
 namespace backend.Controllers;
 
@@ -13,8 +14,44 @@ namespace backend.Controllers;
 public class ObjetoController : ControllerBase
 {
     private readonly IObjetoService _objetoService;
+    private readonly IWebHostEnvironment _environment;
 
-    public ObjetoController(IObjetoService objetoService) => _objetoService = objetoService;
+    public ObjetoController(IObjetoService objetoService, IWebHostEnvironment environment)
+    {
+        _objetoService = objetoService;
+        _environment = environment;
+    }
+
+    [HttpPost("imagenes")]
+    [Authorize(Roles = "Admin")]
+    [RequestSizeLimit(5 * 1024 * 1024)]
+    public async Task<IActionResult> UploadImage([FromForm] IFormFile imagen, CancellationToken cancellationToken)
+    {
+        if (imagen is null || imagen.Length == 0)
+            return BadRequest(ApiResponse<object>.Fail("Selecciona una imagen válida."));
+        if (imagen.Length > 5 * 1024 * 1024)
+            return BadRequest(ApiResponse<object>.Fail("La imagen no puede superar 5 MB."));
+
+        var extensionsByType = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["image/jpeg"] = ".jpg",
+            ["image/png"] = ".png",
+            ["image/webp"] = ".webp",
+            ["image/gif"] = ".gif"
+        };
+        if (!extensionsByType.TryGetValue(imagen.ContentType, out var extension))
+            return BadRequest(ApiResponse<object>.Fail("Formato no permitido. Usa JPG, PNG, WEBP o GIF."));
+
+        var uploadDirectory = Path.Combine(_environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot"), "uploads", "objetos");
+        Directory.CreateDirectory(uploadDirectory);
+        var fileName = $"{Guid.NewGuid():N}{extension}";
+        var filePath = Path.Combine(uploadDirectory, fileName);
+        await using (var stream = System.IO.File.Create(filePath))
+            await imagen.CopyToAsync(stream, cancellationToken);
+
+        var url = $"{Request.Scheme}://{Request.Host}/uploads/objetos/{fileName}";
+        return Ok(ApiResponse<object>.Ok(new { imagenUrl = url }));
+    }
 
     [HttpGet]
     [AllowAnonymous]

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./useAuth";
-import { createObjeto, getCategorias, toObjetoRequest } from "../services/objetosService";
+import { createObjeto, getCategorias, toObjetoRequest, uploadObjetoImage } from "../services/objetosService";
 import "../styles/registrar-objeto.css";
 
 const initial = { titulo: "", descripcion: "", lugarHallazgo: "", fechaHallazgo: "", categoriaId: "", imagenUrl: "" };
@@ -31,7 +31,7 @@ export default function RegistrarObjeto() {
   const submit = async (event) => {
     event.preventDefault(); setApiError(""); if (!validate()) return;
     setSubmitting(true);
-    try { await createObjeto(toObjetoRequest(form), token); setSuccess(true); window.setTimeout(() => navigate("/objetos", { state: { notice: "Objeto publicado correctamente." } }), 900); }
+    try { const imagenUrl = photo ? await uploadObjetoImage(photo, token) : form.imagenUrl; await createObjeto(toObjetoRequest({ ...form, imagenUrl }), token); setSuccess(true); window.setTimeout(() => navigate("/objetos", { state: { notice: "Objeto publicado correctamente." } }), 900); }
     catch (error) { setApiError(error.message || "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."); }
     finally { setSubmitting(false); }
   };
@@ -49,7 +49,7 @@ export default function RegistrarObjeto() {
         <label className="register-field register-category"><span>Categoría <b>*</b></span><select name="categoriaId" value={form.categoriaId} onChange={update} className={errors.categoriaId ? "has-error" : ""}><option value="">Selecciona una categoría</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.nombre}</option>)}</select>{errors.categoriaId && <small className="register-error">{errors.categoriaId}</small>}{categoryError && <small className="register-error">{categoryError}</small>}</label>
         <div className="register-field"><span>Fotografía del objeto</span><div className={`photo-drop ${dragging ? "is-dragging" : ""} ${photo ? "has-photo" : ""}`} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event) => { event.preventDefault(); setDragging(false); setFile(event.dataTransfer.files[0]); }}>
           {photo ? <><img className="photo-thumb" src={photoPreview} alt="Vista previa de la fotografía"/><div className="photo-details"><strong>{photo.name}</strong><small>Fotografía añadida · {(photo.size / (1024 * 1024)).toLocaleString("es-PE", { maximumFractionDigits: 1 })} MB</small></div><button type="button" className="photo-action" onClick={() => inputRef.current?.click()}>Cambiar</button><button type="button" className="photo-action remove-photo" onClick={() => { setPhoto(null); setPhotoPreview(""); if (inputRef.current) inputRef.current.value = ""; }}>Quitar</button></> : <button type="button" className="photo-empty" onClick={() => inputRef.current?.click()}><span className="upload-icon">↑</span><span><strong>Arrastra una imagen o <u>selecciona un archivo</u></strong><small>PNG, JPG o WEBP</small></span></button>}
-          <input ref={inputRef} type="file" accept="image/*" hidden onChange={(event) => setFile(event.target.files[0])}/></div>{errors.photo && <small className="register-error">{errors.photo}</small>}<small className="register-hint">El API actual admite una URL de imagen; el archivo seleccionado se previsualiza aquí, pero no se carga al servidor.</small></div>
+          <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" hidden onChange={(event) => setFile(event.target.files[0])}/></div>{errors.photo && <small className="register-error">{errors.photo}</small>}<small className="register-hint">Opcional. JPG, PNG, WEBP o GIF · máximo 5 MB. Puedes tomar una foto o elegirla desde tu dispositivo.</small></div>
         <p className="register-footnote">{categoryError ? "Verifica la conexión para cargar las categorías." : "Datos de ejemplo listos para publicar."}</p>
       </div><div className="register-actions"><button type="button" className="register-cancel" onClick={() => navigate("/objetos")}>Cancelar</button><button type="submit" className="catalog-primary" disabled={submitting || !categories.length}>{submitting ? "Publicando…" : "Publicar objeto"}</button></div></form></section>
       <aside className="register-aside"><section className="register-tip-card"><span className="lost-pill">Perdido</span><h2>Pequeños detalles, grandes reencuentros.</h2><div className="tip-row"><b>01</b><p><strong>Sé específico</strong><em>Describe el color, la marca y las señales que lo hacen único.</em></p></div><div className="tip-row"><b>02</b><p><strong>Protege la información</strong><em>No publiques datos personales ni el contenido de documentos.</em></p></div></section><section className="register-community"><h3>Visible para tu comunidad</h3><p>Al publicarlo, el objeto aparecerá con estado Perdido y podrá reservarse por 24 horas.</p></section><p className="register-aside-note">Comparte solo información del objeto.</p></aside></div>
