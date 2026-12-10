@@ -11,6 +11,8 @@ var builder = WebApplication.CreateBuilder(args);
 //Dependecies Inyecction
 builder.Services.AddScoped<IObjetoEstadoRepository, ObjetoEstadoRepositoryImpl>();
 builder.Services.AddScoped<IObjetoEstadoService, ObjetoEstadoServiceImpl>();
+builder.Services.AddScoped<IObjetoRepository, ObjetoRepositoryImpl>();
+builder.Services.AddScoped<IObjetoService, ObjetoServiceImpl>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepositoryImpl>();
 builder.Services.AddScoped<IAuthService, AuthServiceImpl>();
 builder.Services.AddScoped<IObjetoCategoriaRepository, ObjetoCategoriaRepositoryImpl>();
