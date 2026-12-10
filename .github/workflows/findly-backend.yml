@@ -102,6 +102,7 @@ jobs:
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_86B9DA48AF8E4072B87307D577BC4760 }}
 
       - name: Deploy to findlymanagementapi-nova
+        id: deploy-to-webapp
         uses: azure/webapps-deploy@v3
         with:
           app-name: 'findlymanagementapi-nova'
@@ -110,20 +111,23 @@ jobs:
 
       - name: Verify production liveness and database readiness
         env:
-          HEALTH_URL: https://findlymanagementapi-nova.azurewebsites.net
+          HEALTH_URL: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
         run: |
+          echo "Checking health at: $HEALTH_URL"
           live_status=$(curl --fail --silent --show-error --retry 12 --retry-delay 10 --retry-all-errors "$HEALTH_URL/health/live")
           [[ "$live_status" == *'"status":"healthy"'* ]]
           ready_status=$(curl --fail --silent --show-error --retry 12 --retry-delay 10 --retry-all-errors "$HEALTH_URL/health/ready")
           [[ "$ready_status" == *'"status":"healthy"'* ]]
 
       - name: Verify production CORS
+        env:
+          APP_URL: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
         run: |
           curl --fail --silent --show-error \
             -H "Origin: https://findly-theta-ten.vercel.app" \
             -D headers.txt \
             -o /dev/null \
-            https://findlymanagementapi-nova.azurewebsites.net/api/v1/ObjetoEstado/all
+            "$APP_URL/api/v1/ObjetoEstado/all"
 
           grep -iFx \
             "Access-Control-Allow-Origin: https://findly-theta-ten.vercel.app" \
