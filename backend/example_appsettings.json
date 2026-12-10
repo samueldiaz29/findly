@@ -1,0 +1,12 @@
+{
+  "ConnectionStrings": {
+    "ConexionSQL": "Server=localhost,1433;Database=[NAME_BD];User Id=[USER_BD];Password=[CHANGE_ME];TrustServerCertificate=True;"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*"
+}

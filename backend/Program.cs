@@ -13,9 +13,14 @@ builder.Services.AddScoped<IObjetoEstadoRepository, ObjetoEstadoRepositoryImpl>(
 builder.Services.AddScoped<IObjetoEstadoService, ObjetoEstadoServiceImpl>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepositoryImpl>();
 builder.Services.AddScoped<IAuthService, AuthServiceImpl>();
+builder.Services.AddScoped<IObjetoCategoriaRepository, ObjetoCategoriaRepositoryImpl>();
+builder.Services.AddScoped<IObjetoCategoriaService, ObjetoCategoriaServiceImpl>();
 
 //DB
 builder.Services.AddScoped<ConexionBD>();
+builder.Services.AddScoped<ISqlServerHealthProbe, SqlServerHealthProbe>();
+builder.Services.AddHealthChecks()
+    .AddCheck<SqlServerHealthCheck>("sql-server", tags: ["ready"]);
 
 // Add services to the container.
 builder.Services.AddCors(options =>
@@ -61,6 +66,20 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy
+            .WithOrigins(
+                "http://localhost:5173",
+                "https://findly-front.vercel.app"
+            )
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -69,7 +88,11 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+app.UseRouting();
+
+app.UseCors();
+
+app.UseAuthentication();
 
 app.UseCors("FrontendLocalPolicy");
 
@@ -77,5 +100,23 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = _ => false,
+    ResponseWriter = WriteHealthResponse
+});
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready"),
+    ResponseWriter = WriteHealthResponse
+});
 
 app.Run();
+
+static Task WriteHealthResponse(HttpContext context, Microsoft.Extensions.Diagnostics.HealthChecks.HealthReport report)
+{
+    context.Response.ContentType = "application/json";
+    return context.Response.WriteAsJsonAsync(new { status = report.Status.ToString().ToLowerInvariant() });
+}
+
+public partial class Program { }

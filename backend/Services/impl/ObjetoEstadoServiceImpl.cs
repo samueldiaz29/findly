@@ -27,7 +27,7 @@ public class ObjetoEstadoServiceImpl : IObjetoEstadoService
         if (!deleted)
             return ApiResponse<bool>.Fail($"Error al eliminar el estado con id {id}");
 
-        return ApiResponse<bool>.Ok(true, "Estado eliminado correctamente");
+        return ApiResponse<bool>.Ok(deleted, "Estado eliminado correctamente");
     }
 
     public async Task<ApiResponse<List<ObjetoEstado>>> FindAll()
@@ -57,6 +57,10 @@ public class ObjetoEstadoServiceImpl : IObjetoEstadoService
         estado.Descripcion = item.Descripcion ?? estado.Descripcion;
         estado.Nombre = item.Nombre ?? estado.Nombre;
 
-        return ApiResponse<bool>.Ok(await _objetoEstadoRepository.Update(estado), "Estado actualizado correctamente");
+        var isUpdatedStatus = await _objetoEstadoRepository.Update(estado);
+        if (!isUpdatedStatus)
+            return ApiResponse<bool>.Fail($"Error al actualizar estado con id {id}");
+
+        return ApiResponse<bool>.Ok(isUpdatedStatus, "Estado actualizado correctamente");
     }
 }

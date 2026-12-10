@@ -44,6 +44,7 @@ Cuentas registradas en la plataforma (administradores y clientes).
 | Campo | Tipo SQL Server | Nulo | Restricciones / Default | Descripción |
 | :--- | :--- | :---: | :--- | :--- |
 | `Id` | `INT` | NO | `PRIMARY KEY IDENTITY(1,1)` | Identificador único del usuario. |
+| `Codigo` | `NVARCHAR(100)` | NO | — | Nombres del usuario. |
 | `Nombres` | `NVARCHAR(100)` | NO | — | Nombres del usuario. |
 | `Apellidos` | `NVARCHAR(100)` | NO | — | Apellidos del usuario. |
 | `Correo` | `NVARCHAR(150)` | NO | `UNIQUE` | Correo electrónico usado para iniciar sesión. |
@@ -51,6 +52,7 @@ Cuentas registradas en la plataforma (administradores y clientes).
 | `PasswordHash` | `NVARCHAR(255)` | NO | — | Contraseña encriptada (nunca en texto plano). |
 | `Activo` | `BIT` | NO | `DEFAULT 1` | Indica si la cuenta está habilitada (`1`) o deshabilitada (`0`). |
 | `FechaCreacion` | `DATETIME2` | NO | `DEFAULT SYSUTCDATETIME()` | Fecha y hora UTC de registro de la cuenta. |
+| `Dirección` | `NVARCHAR(255)` | NO | — | Dirección del usuario. |
 
 ---
 
