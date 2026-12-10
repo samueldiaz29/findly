@@ -17,18 +17,23 @@ export function formatObjetoDate(input) {
 }
 
 export function mapObjeto(item = {}) {
-  const rawStatus = String(value(item, "estado", "Estado", "nombreEstado", "NombreEstado", "estadoNombre", "EstadoNombre") ?? "Perdido").toLowerCase();
+  const statusLabel = String(value(item, "estado", "Estado", "nombreEstado", "NombreEstado", "estadoNombre", "EstadoNombre") ?? "Perdido");
+  const rawStatus = statusLabel.toLowerCase();
   const estado = rawStatus.includes("reserv") ? "reservado" : rawStatus.includes("entreg") ? "entregado" : rawStatus.includes("elimin") ? "eliminado" : "perdido";
   const date = value(item, "fechaRegistro", "FechaRegistro", "fechaCreacion", "FechaCreacion", "createdAt", "CreatedAt");
+  const fechaHallazgo = value(item, "fechaHallazgo", "FechaHallazgo");
   return {
     id: value(item, "id", "Id", "objetoId", "ObjetoId") ?? crypto.randomUUID(),
     nombre: value(item, "nombre", "Nombre", "titulo", "Titulo") ?? "Objeto sin nombre",
+    descripcion: value(item, "descripcion", "Descripcion") ?? "No se registró una descripción para este objeto.",
     estado,
-    estadoNombre: rawStatus,
+    estadoNombre: statusLabel,
     categoriaId: value(item, "categoriaId", "CategoriaId") ?? "",
     categoriaNombre: value(item, "categoriaNombre", "CategoriaNombre") ?? "",
     ubicacion: value(item, "ubicacion", "Ubicacion", "lugarHallazgo", "LugarHallazgo") ?? "Ubicación no disponible",
     fecha: formatObjetoDate(date),
+    fechaHallazgo,
+    codigo: value(item, "codigo", "Codigo") ?? `FND-${String(value(item, "id", "Id", "objetoId", "ObjetoId") ?? "").padStart(3, "0")}`,
     imagenUrl: normalizeImageUrl(value(item, "imagenUrl", "ImagenUrl", "fotoUrl", "FotoUrl") ?? ""),
     registradoEn: date ? new Date(date).getTime() : 0,
   };

@@ -12,7 +12,7 @@ export default function useObjetos() {
     setLoading(true); setError("");
     const applyFilters = (rows) => rows.filter((item) =>
       (!filters.nombre || item.nombre.toLocaleLowerCase().includes(filters.nombre.trim().toLocaleLowerCase())) &&
-      (filters.estado === "Todos" || item.estadoNombre === filters.estado.toLocaleLowerCase())
+      (filters.estado === "Todos" || item.estadoNombre.toLocaleLowerCase() === filters.estado.toLocaleLowerCase())
     );
     try {
       const result = await getObjetos(filters);

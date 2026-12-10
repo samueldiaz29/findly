@@ -84,3 +84,21 @@ export async function getObjetos({ nombre = "", estado = "Todos", categoriaId = 
   if (!Array.isArray(rows)) throw new Error("La API devolvió una lista de objetos con formato inesperado.");
   return { items: rows.map(mapObjeto), total: root?.total ?? root?.Total ?? rows.length, summary: payload?.summary ?? payload?.Summary ?? root?.summary ?? root?.Summary ?? null };
 }
+
+// El backend actual no ofrece GET /objetos/{id}; consulta su catálogo disponible y resuelve el ID.
+export async function getObjetoById(id) {
+  if (!/^\d+$/.test(String(id))) throw new Error("El identificador del objeto no es válido.");
+  const { items } = await getObjetos();
+  const objeto = items.find((item) => String(item.id) === String(id));
+  if (!objeto) throw new Error("No encontramos este objeto. Puede que ya no esté disponible en el catálogo.");
+  return objeto;
+}
+
+// Reservas y entregas aún no tienen endpoints en la API; se conservan estas entradas para conectarlas cuando exista el contrato.
+export async function reservarObjeto() {
+  throw new Error("La API todavía no ofrece un endpoint para reservar objetos.");
+}
+
+export async function registrarEntrega() {
+  throw new Error("La API todavía no ofrece un endpoint para registrar entregas.");
+}
