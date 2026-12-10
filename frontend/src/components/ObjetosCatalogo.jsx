@@ -1,22 +1,17 @@
 import { Link } from "react-router-dom";
-import { useAuth } from "./useAuth";
 import useObjetos from "../hooks/useObjetos";
+import CatalogNavbar from "./CatalogNavbar";
 import "../styles/objetos.css";
 
 const Icons = {
   search: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>,
   pin: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>,
-  exit: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></svg>,
 };
 
 export default function ObjetosCatalogo() {
-  const catalog = useObjetos(); const { user, logout, isAdmin } = useAuth();
+  const catalog = useObjetos();
   return <div className="catalog-shell">
-    <header className="catalog-nav"><div className="catalog-nav-inner">
-      <Link to="/" className="catalog-brand"><span>Findly</span><i>/</i><small>Objetos que vuelven</small></Link>
-      <nav className="catalog-tabs" aria-label="Secciones"><Link className="selected" to="/">Objetos</Link><a href="#objetos" onClick={() => { catalog.setEstadoSeleccionado("Entregado"); catalog.search(null, { estado: "Entregado" }); }}>Entregados</a><a href="#objetos" onClick={() => { catalog.setEstadoSeleccionado("Reservado"); catalog.search(null, { estado: "Reservado" }); }}>Reservas</a></nav>
-      <div className="catalog-actions">{isAdmin && <Link to="/gestion" className="management-link">Vista de gestión</Link>}<span className="catalog-user">{user?.nombreCompleto || user?.correo}</span><button className="logout-button" onClick={logout}>{Icons.exit}<span>Salir</span></button></div>
-    </div></header>
+    <CatalogNavbar />
     <main className="catalog-main">
       <section className="catalog-hero"><div><p className="catalog-eyebrow">UN LUGAR PARA REENCONTRAR</p><h1>Encuentra lo que<br className="desktop-break" /> te hace falta.</h1><p className="catalog-subtitle">Busca, reconoce y recupera. Tu próximo reencuentro empieza aquí.</p></div><Link className="catalog-primary register-button" to="/objetos/nuevo"><b>+</b> Registrar objeto</Link></section>
       <section className="stats-bar" aria-label="Resumen de objetos">{[["perdido", "Perdidos", "Disponibles para reservar"], ["reservado", "Reservados", "En espera de recogida"], ["entregado", "Entregados", "De vuelta con su dueño"], ["eliminado", "Eliminados", "Fuera del catálogo activo"]].map(([key, label, desc]) => <div className={`stat stat-${key}`} key={key}><strong>{catalog.counts[key] ?? 0}</strong><div><b>{label}</b><small>{desc}</small></div></div>)}</section>
