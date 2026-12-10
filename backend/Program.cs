@@ -40,7 +40,7 @@ builder.Services.AddCors(options =>
 
 string jwtKey = builder.Configuration["Jwt:Key"]
     ?? builder.Configuration["JWT_SECRET_KEY"]
-    ?? "Findly_Super_Secret_Key_Change_In_Production_2026!";
+    ?? throw new InvalidOperationException("Configure Jwt:Key o JWT_SECRET_KEY antes de iniciar la API.");
 
 string jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "FindlyApi";
 string jwtAudience = builder.Configuration["Jwt:Audience"] ?? "FindlyClient";

@@ -1,4 +1,7 @@
+import { useAuth } from "./useAuth";
+
 export default function Topbar() {
+  const { user, logout } = useAuth();
   return (
     <header className="topbar">
       <div className="topbar-inner">
@@ -8,6 +11,7 @@ export default function Topbar() {
           <span className="brand-tagline">Objetos que vuelven</span>
         </div>
         <div className="topbar-context"><span className="context-dot" />Panel de administración</div>
+        <div className="topbar-user"><span>{user?.nombreCompleto || user?.correo}</span><button type="button" onClick={logout}>Cerrar sesión</button></div>
       </div>
     </header>
   );

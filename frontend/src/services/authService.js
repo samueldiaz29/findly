@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5212";
+import { API_BASE_URL } from "../api/apiUtil";
 const AUTH_STORAGE_KEY = "findly_auth_session";
 
 async function parseApiResponse(response) {
