@@ -4,6 +4,7 @@ import CrudPage from "./components/CrudPage";
 import LoginPage from "./components/LoginPage";
 import { useAuth } from "./components/useAuth";
 import ObjetosCatalogo from "./components/ObjetosCatalogo";
+import RegistrarObjeto from "./components/RegistrarObjeto";
 import { Link, Route, Routes, useParams } from "react-router-dom";
 
 const stateConfig = {
@@ -44,7 +45,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<ObjetosCatalogo />} />
-      <Route path="/objetos/nuevo" element={<CatalogMessage title="Registrar objeto" />} />
+      <Route path="/objetos" element={<ObjetosCatalogo />} />
+      <Route path="/objetos/nuevo" element={<RegistrarObjeto />} />
       <Route path="/objetos/:id" element={<ObjetoDetail />} />
       <Route path="/gestion/*" element={<div className="app-shell"><Topbar /><CrudPage key={activeModule} config={config} records={activeModule === "states" ? states : categories} setRecords={activeModule === "states" ? setStates : setCategories} /><footer className="app-footer">Findly · Administración de maestras</footer></div>} />
       <Route path="*" element={<CatalogMessage title="Página no encontrada" />} />
