@@ -55,12 +55,14 @@ public class ObjetoController : ControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> GetAll([FromQuery] int? categoriaId, [FromQuery] string? texto)
+    public async Task<IActionResult> GetAll([FromQuery] int? categoriaId, [FromQuery] int? estadoId, [FromQuery] string? texto)
     {
         if (categoriaId is <= 0)
             return BadRequest(ApiResponse<List<Objeto>>.Fail("categoriaId debe ser mayor que cero."));
+        if (estadoId is <= 0)
+            return BadRequest(ApiResponse<List<Objeto>>.Fail("estadoId debe ser mayor que cero."));
 
-        var response = await _objetoService.BuscarDisponiblesAsync(categoriaId, texto);
+        var response = await _objetoService.BuscarDisponiblesAsync(categoriaId, estadoId, texto);
         if (!response.Success)
             return StatusCode(StatusCodes.Status500InternalServerError, response);
         return Ok(response);
