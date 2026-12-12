@@ -48,8 +48,11 @@ public class ObjetoController : ControllerBase
         var filePath = Path.Combine(uploadDirectory, fileName);
         await using (var stream = System.IO.File.Create(filePath))
             await imagen.CopyToAsync(stream, cancellationToken);
-
-        var url = $"{Request.Scheme}://{Request.Host}/uploads/objetos/{fileName}";
+        var forwardedProto = Request.Headers["X-Forwarded-Proto"].FirstOrDefault();
+        var scheme = string.Equals(forwardedProto, "https", StringComparison.OrdinalIgnoreCase)
+            ? "https"
+            : Request.Scheme;
+        var url = $"{scheme}://{Request.Host}/uploads/objetos/{fileName}";
         return Ok(ApiResponse<object>.Ok(new { imagenUrl = url }));
     }
 
