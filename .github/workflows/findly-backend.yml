@@ -97,15 +97,15 @@ jobs:
       - name: Login to Azure with OIDC
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_07138AAD481141B7A822ACDD23C95B1D }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_E0EC615530694438A367B2E28A9D3A9C }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_86B9DA48AF8E4072B87307D577BC4760 }}
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_38B489B356344897862C2D8620CBF90F }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_C8563788EDCA4F2DBE82105456030E84 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_3C4FC992404F479B9D3D55E2BB99723D }}
 
-      - name: Deploy to findlymanagementapi-nova
+      - name: Deploy to findly
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v3
         with:
-          app-name: 'findlymanagementapi-nova'
+          app-name: 'ASP-FindlyManagement'
           slot-name: 'Production'
           package: './publish'
 
