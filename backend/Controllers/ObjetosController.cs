@@ -21,7 +21,7 @@ public sealed class ObjetosController(IObjetoService servicio, IWebHostEnvironme
         if (estadoId is <= 0)
             return BadRequest(ApiResponse<List<Objeto>>.Fail("estadoId debe ser mayor que cero."));
 
-        var respuesta = await servicio.BuscarDisponiblesAsync(categoriaId, estadoId, texto, User.IsInRole("Admin"));
+        var respuesta = await servicio.BuscarDisponiblesAsync(categoriaId, estadoId, texto, EsAdmin());
         if (!respuesta.Success)
             return StatusCode(StatusCodes.Status500InternalServerError, respuesta);
         return Ok(respuesta);
@@ -97,7 +97,7 @@ public sealed class ObjetosController(IObjetoService servicio, IWebHostEnvironme
     public async Task<IActionResult> Detalle(int id, CancellationToken ct)
     {
         int? usuarioId = UsuarioId(out int usuario) ? usuario : null;
-        var respuesta = await servicio.ObtenerDetalleAsync(id, usuarioId, User.IsInRole("Admin"), ct);
+        var respuesta = await servicio.ObtenerDetalleAsync(id, usuarioId, EsAdmin(), ct);
         return respuesta.Success ? Ok(respuesta) : NotFound(respuesta);
     }
 
@@ -105,7 +105,7 @@ public sealed class ObjetosController(IObjetoService servicio, IWebHostEnvironme
     [HttpGet("reservas")]
     public async Task<IActionResult> Reservas(CancellationToken ct)
     {
-        if (User.IsInRole("Admin"))
+        if (EsAdmin())
             return Ok(await servicio.Listar("Reservado", null, ct));
 
         if (!UsuarioId(out int usuario)) return Forbid();
@@ -142,6 +142,12 @@ public sealed class ObjetosController(IObjetoService servicio, IWebHostEnvironme
         var respuesta = await servicio.Eliminar(id, ct);
         return respuesta.Success ? NoContent() : NotFound(respuesta);
     }
+
+    private bool EsAdmin() =>
+        User.IsInRole("Admin") ||
+        User.Claims.Any(claim =>
+            (claim.Type == ClaimTypes.Role || claim.Type == "role") &&
+            string.Equals(claim.Value, "Admin", StringComparison.OrdinalIgnoreCase));
 
     private bool UsuarioId(out int id) =>
         int.TryParse(User.FindFirstValue("sub") ?? User.FindFirstValue(ClaimTypes.NameIdentifier), out id) && id > 0;

@@ -104,7 +104,11 @@ export default function ObjetosCatalogo() {
                 <span>Estado</span>
                 <select
                   value={catalog.estadoSeleccionado}
-                  onChange={(e) => catalog.setEstadoSeleccionado(e.target.value)}
+                  onChange={(e) => {
+                    const nextEstado = e.target.value;
+                    catalog.setEstadoSeleccionado(nextEstado);
+                    catalog.search(null, { estado: nextEstado });
+                  }}
                 >
                   <option value="Todos">Todos los estados</option>
                   {catalog.estados.map((estado) => (
@@ -215,7 +219,11 @@ export default function ObjetosCatalogo() {
           ) : (
             <div className="catalog-empty">
               <h3>No encontramos objetos con esos filtros.</h3>
-              <p>Prueba con otro nombre o categoría.</p>
+              <p>
+                {isAdmin
+                  ? "Prueba con otro nombre, estado o categoría."
+                  : "Prueba con otro nombre o categoría."}
+              </p>
               <button
                 onClick={(e) => {
                   if (blockIfGuest(e)) return;

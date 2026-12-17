@@ -60,7 +60,7 @@ public class ObjetoRepositoryImpl : IObjetoRepository
         const string filtro = """
             WHERE o.Id = @id AND (
                 e.Nombre = N'Perdido'
-                OR (@esAdmin = 1 AND e.Nombre IN (N'Reservado', N'Entregado'))
+                OR @esAdmin = 1
                 OR (e.Nombre = N'Reservado' AND o.ReservadoPorUsuarioId = @usuario)
             );
             """;

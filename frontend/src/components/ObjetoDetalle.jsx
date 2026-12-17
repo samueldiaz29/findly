@@ -106,9 +106,11 @@ function Detalle({ id }) {
             </>}
             {isAdmin && <div className="seguimiento-gestion">
               {canDeliver && <Link className="catalog-primary" to={`/objetos/${id}/entrega`}>Registrar entrega</Link>}
-              <button className="detail-deliver-button" type="button" disabled={ocupado} onClick={retirar}>
-                {ocupado ? "Retirando…" : "Retirar objeto"}
-              </button>
+              {item.estado !== "eliminado" && (
+                <button className="detail-deliver-button" type="button" disabled={ocupado} onClick={retirar}>
+                  {ocupado ? "Retirando…" : "Retirar objeto"}
+                </button>
+              )}
             </div>}
           </aside>
         </div>
