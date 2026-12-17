@@ -27,3 +27,101 @@ body {
   color: var(--findly-text);
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
+
+/* Botón secundario: Ingresar como invitado */
+.auth-guest-btn {
+  width: 100%;
+  margin-top: 0.65rem;
+  padding: 0.78rem 1rem;
+  border-radius: var(--findly-radius-sm);
+  border: 1.5px solid var(--findly-primary);
+  background-color: var(--findly-surface);
+  color: var(--findly-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.auth-guest-btn:hover:not(:disabled) {
+  background-color: var(--findly-primary-soft);
+  border-color: var(--findly-primary-hover);
+  color: var(--findly-primary-hover);
+}
+
+.auth-guest-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.guest-detail-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--findly-primary);
+  font-weight: 600;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.guest-detail-btn:hover {
+  color: var(--findly-primary-hover);
+  text-decoration: underline;
+}
+
+
+.guest-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(28, 25, 23, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.guest-modal {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--findly-surface);
+  border: 1px solid var(--findly-border);
+  border-radius: var(--findly-radius-lg);
+  padding: 1.75rem;
+  box-shadow: 0 20px 45px rgba(28, 25, 23, 0.18);
+  text-align: center;
+}
+
+.guest-modal h2 {
+  margin: 0.35rem 0 0.6rem;
+  color: var(--findly-text);
+  font-size: 1.35rem;
+}
+
+.guest-modal p {
+  margin: 0 0 1.4rem;
+  color: var(--findly-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.guest-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.guest-modal-cancel {
+  width: 100%;
+  padding: 0.68rem 1rem;
+  border-radius: var(--findly-radius-sm);
+  border: 1px solid var(--findly-border);
+  background-color: var(--findly-surface);
+  color: var(--findly-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guest-modal-cancel:hover {
+  background-color: var(--findly-surface-muted);
+}

@@ -32,7 +32,7 @@ const categoryConfig = {
 };
 
 export default function App() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isGuest } = useAuth();
   const [activeModule, setActiveModule] = useState("states");
   const [states, setStates] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -42,20 +42,50 @@ export default function App() {
     onSwitch: setActiveModule,
   };
 
-  if (!isAuthenticated) return <LoginPage />;
+  if (!isAuthenticated && !isGuest) return <LoginPage />;
 
   return (
     <Routes>
       <Route path="/" element={<ObjetosCatalogo />} />
       <Route path="/objetos" element={<ObjetosCatalogo />} />
-      <Route path="/objetos/nuevo" element={<ProtectedRoute allowedRoles={["Admin"]}><RegistrarObjeto /></ProtectedRoute>} />
+      <Route
+        path="/objetos/nuevo"
+        element={
+          <ProtectedRoute allowedRoles={["Admin"]}>
+            <RegistrarObjeto />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/objetos/:id" element={<ObjetoDetalle />} />
-      <Route path="/gestion/*" element={<ProtectedRoute allowedRoles={["Admin"]}><div className="app-shell"><Topbar /><CrudPage key={activeModule} config={config} records={activeModule === "states" ? states : categories} setRecords={activeModule === "states" ? setStates : setCategories} /><footer className="app-footer">Findly · Administración de maestras</footer></div></ProtectedRoute>} />
+      <Route
+        path="/gestion/*"
+        element={
+          <ProtectedRoute allowedRoles={["Admin"]}>
+            <div className="app-shell">
+              <Topbar />
+              <CrudPage
+                key={activeModule}
+                config={config}
+                records={activeModule === "states" ? states : categories}
+                setRecords={activeModule === "states" ? setStates : setCategories}
+              />
+              <footer className="app-footer">Findly · Administración de maestras</footer>
+            </div>
+          </ProtectedRoute>
+        }
+      />
       <Route path="*" element={<CatalogMessage title="Página no encontrada" />} />
     </Routes>
   );
 }
 
 function CatalogMessage({ title }) {
-  return <main className="catalog-placeholder"><p className="catalog-eyebrow">FINDLY · OBJETOS QUE VUELVEN</p><h1>{title}</h1><p>Esta sección estará disponible desde el módulo de objetos.</p><Link to="/">← Volver al catálogo</Link></main>;
+  return (
+    <main className="catalog-placeholder">
+      <p className="catalog-eyebrow">FINDLY · OBJETOS QUE VUELVEN</p>
+      <h1>{title}</h1>
+      <p>Esta sección estará disponible desde el módulo de objetos.</p>
+      <Link to="/">← Volver al catálogo</Link>
+    </main>
+  );
 }
