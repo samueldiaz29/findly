@@ -31,9 +31,9 @@ public class ObjetoServiceImpl : IObjetoService
         return ApiResponse<Objeto>.Ok(objeto, "Objeto registrado correctamente.");
     }
 
-    public async Task<ApiResponse<List<Objeto>>> BuscarDisponiblesAsync(int? categoriaId, int? estadoId, string? texto)
+    public async Task<ApiResponse<List<Objeto>>> BuscarDisponiblesAsync(int? categoriaId, int? estadoId, string? texto, bool esAdmin)
     {
-        if (estadoId is null)
+        if (!esAdmin)
         {
             estadoId = await _objetoRepository.ObtenerEstadoIdAsync("Perdido");
             if (estadoId is null)

@@ -99,6 +99,8 @@ select:focus-visible {
 .auth-switch button { border: 0; padding: 0; background: transparent; color: var(--wine); font-weight: 700; }
 .auth-footer { margin: 22px 0 0; color: #918985; font-size: 11px; }
 .topbar-user { display: flex; align-items: center; gap: 14px; color: #625954; font-size: 12px; }
+.topbar-home { border: 1px solid #e7e0dd; border-radius: 8px; padding: 8px 11px; color: var(--wine); font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.topbar-home:hover { background: #fbf3f6; }
 .topbar-user button { border: 1px solid #e7e0dd; border-radius: 8px; padding: 8px 11px; background: #fff; color: var(--wine); font-size: 11px; font-weight: 700; }
 .topbar-user button:hover { background: #fbf3f6; }
 
@@ -819,9 +821,10 @@ tbody tr:hover {
 }
 
 @media(max-width:560px) {
-  .topbar-inner {
-    padding: 0 16px
-  }
+  .topbar-inner { padding: 0 12px; gap: 8px; }
+  .topbar-user { gap: 6px; }
+  .topbar-home,
+  .topbar-user button { padding: 7px 8px; font-size: 10px; }
 
   .brand-tagline,
   .topbar-context {

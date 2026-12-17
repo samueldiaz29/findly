@@ -60,6 +60,30 @@ export default function App() {
       />
       <Route path="/objetos/:id" element={<ObjetoDetalle />} />
       <Route
+        path="/objetos/:id/entrega"
+        element={
+          <ProtectedRoute allowedRoles={["Admin"]}>
+            <RegistrarEntrega />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/reservas"
+        element={
+          <ProtectedRoute allowedRoles={["Admin", "Cliente"]}>
+            <Reservas />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/entregados"
+        element={
+          <ProtectedRoute allowedRoles={["Admin"]}>
+            <Entregados />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/gestion/*"
         element={
           <ProtectedRoute allowedRoles={["Admin"]}>

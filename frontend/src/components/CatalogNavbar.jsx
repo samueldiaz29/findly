@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "./useAuth";
 
 const exitIcon = (
@@ -9,7 +9,7 @@ const exitIcon = (
 );
 
 export default function CatalogNavbar() {
-  const { user, logout, isAdmin, isGuest } = useAuth();
+  const { user, logout, isAdmin, isCliente, isGuest } = useAuth();
 
   return (
     <header className="catalog-nav">
@@ -23,7 +23,8 @@ export default function CatalogNavbar() {
           <Link className="selected" to="/">
             Objetos
           </Link>
-          {isAdmin && <Link to="/?estado=Entregado">Entregados</Link>}
+          {(isAdmin || isCliente) && <Link to="/reservas">{isAdmin ? "Reservas" : "Mis reservas"}</Link>}
+          {isAdmin && <Link to="/entregados">Entregados</Link>}
         </nav>
         <div className="catalog-actions">
           {isAdmin && (

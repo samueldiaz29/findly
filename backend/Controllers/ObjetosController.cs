@@ -21,7 +21,7 @@ public sealed class ObjetosController(IObjetoService servicio, IWebHostEnvironme
         if (estadoId is <= 0)
             return BadRequest(ApiResponse<List<Objeto>>.Fail("estadoId debe ser mayor que cero."));
 
-        var respuesta = await servicio.BuscarDisponiblesAsync(categoriaId, estadoId, texto);
+        var respuesta = await servicio.BuscarDisponiblesAsync(categoriaId, estadoId, texto, User.IsInRole("Admin"));
         if (!respuesta.Success)
             return StatusCode(StatusCodes.Status500InternalServerError, respuesta);
         return Ok(respuesta);

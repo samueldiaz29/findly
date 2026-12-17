@@ -70,13 +70,15 @@ export async function uploadObjetoImage(file, token) {
   return data?.imagenUrl ?? data?.ImagenUrl ?? "";
 }
 
-export async function getObjetos({ nombre = "", estado = "Todos", categoriaId = "Todos" } = {}) {
+export async function getObjetos({ nombre = "", estado = "Todos", categoriaId = "Todos", token } = {}) {
   const params = new URLSearchParams();
   if (nombre.trim()) params.set("texto", nombre.trim());
   if (categoriaId && categoriaId !== "Todos") params.set("categoriaId", categoriaId);
   if (estado && estado !== "Todos") params.set("estadoId", estado);
   const path = `/api/v1/objetos${params.size ? `?${params}` : ""}`;
-  const response = await fetch(`${API_BASE_URL}${path}`, { headers: { Accept: "application/json" } });
+  const headers = { Accept: "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(`${API_BASE_URL}${path}`, { headers });
   if (!response.ok) throw new Error(`La API respondió con el error ${response.status}.`);
   const payload = await response.json();
   if (payload?.success === false || payload?.Success === false) throw new Error(payload?.message ?? payload?.Message ?? "La API no pudo consultar los objetos.");
