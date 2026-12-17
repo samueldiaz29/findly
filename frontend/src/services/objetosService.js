@@ -20,9 +20,9 @@ async function readApiMessage(response) {
       const messages = Object.values(errors).flat().filter(Boolean);
       if (messages.length) return messages.join(" ");
     }
-    return payload.message ?? payload.Message ?? payload.title ?? `No se pudo registrar el objeto (${response.status}).`;
+    return payload.message ?? payload.Message ?? payload.title ?? `La solicitud falló (${response.status}).`;
   }
-  return `No se pudo registrar el objeto (${response.status}).`;
+  return `La solicitud falló (${response.status}).`;
 }
 
 export async function getCategorias() {
@@ -86,20 +86,45 @@ export async function getObjetos({ nombre = "", estado = "Todos", categoriaId = 
   return { items: rows.map(mapObjeto), total: root?.total ?? root?.Total ?? rows.length, summary: payload?.summary ?? payload?.Summary ?? root?.summary ?? root?.Summary ?? null };
 }
 
-// El backend actual no ofrece GET /objetos/{id}; consulta su catálogo disponible y resuelve el ID.
-export async function getObjetoById(id) {
+async function solicitarObjeto(path, token, { method = "GET", datos, signal } = {}) {
+  const headers = { Accept: "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (datos) headers["Content-Type"] = "application/json";
+
+  const response = await fetch(`${API_BASE_URL}/api/v1/objetos${path}`, {
+    method, headers, body: datos ? JSON.stringify(datos) : undefined, signal,
+  });
+  if (!response.ok) throw new Error(await readApiMessage(response));
+  if (response.status === 204) return null;
+
+  const payload = await response.json();
+  if (payload.success === false) throw new Error(payload.message || "La solicitud falló.");
+  return payload.data ?? payload;
+}
+
+export async function getObjetoById(id, token, signal) {
   if (!/^\d+$/.test(String(id))) throw new Error("El identificador del objeto no es válido.");
-  const { items } = await getObjetos();
-  const objeto = items.find((item) => String(item.id) === String(id));
-  if (!objeto) throw new Error("No encontramos este objeto. Puede que ya no esté disponible en el catálogo.");
-  return objeto;
+  return mapObjeto(await solicitarObjeto(`/${id}`, token, { signal }));
 }
 
-// Reservas y entregas aún no tienen endpoints en la API; se conservan estas entradas para conectarlas cuando exista el contrato.
-export async function reservarObjeto() {
-  throw new Error("La API todavía no ofrece un endpoint para reservar objetos.");
+export async function reservarObjeto(id, token) {
+  return mapObjeto(await solicitarObjeto(`/${id}/reservar`, token, { method: "POST" }));
 }
 
-export async function registrarEntrega() {
-  throw new Error("La API todavía no ofrece un endpoint para registrar entregas.");
+export function registrarEntrega(id, datos, token) {
+  return solicitarObjeto(`/${id}/entregar`, token, { method: "POST", datos });
+}
+
+export async function getEntregados(token, signal) {
+  const objetos = await solicitarObjeto("/entregados", token, { signal });
+  return objetos.map(mapObjeto);
+}
+
+export async function getReservas(token, signal) {
+  const objetos = await solicitarObjeto("/reservas", token, { signal });
+  return objetos.map(mapObjeto);
+}
+
+export function retirarObjeto(id, token) {
+  return solicitarObjeto(`/${id}`, token, { method: "DELETE" });
 }

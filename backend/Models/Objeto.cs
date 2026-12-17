@@ -14,4 +14,9 @@ public class Objeto
     public string EstadoNombre { get; set; } = string.Empty;
     public int RegistradoPorUsuarioId { get; set; }
     public DateTime FechaRegistro { get; set; }
+    public DateTime? FechaExpiracionReserva { get; set; }
+    public string? ReservadoPor { get; set; }
+    public string? NombreReceptor { get; set; }
+    public DateTime? FechaEntrega { get; set; }
+    public string? EntregadoPor { get; set; }
 }

@@ -1,4 +1,5 @@
 using backend.DTOs;
+using backend.DTOs.request;
 using backend.Models;
 using backend.Repositories;
 
@@ -42,4 +43,30 @@ public class ObjetoServiceImpl : IObjetoService
         var objetos = await _objetoRepository.BuscarAsync(categoriaId, estadoId, texto);
         return ApiResponse<List<Objeto>>.Ok(objetos);
     }
+
+    public async Task<ApiResponse<List<Objeto>>> Listar(string? estado, int? reservadoPor, CancellationToken ct) =>
+        ApiResponse<List<Objeto>>.Ok(await _objetoRepository.Listar(estado, reservadoPor, ct));
+
+    public async Task<ApiResponse<Objeto>> ObtenerDetalleAsync(int id, int? usuarioId, bool esAdmin, CancellationToken ct)
+    {
+        var objeto = await _objetoRepository.ObtenerDetalleAsync(id, usuarioId, esAdmin, ct);
+        return objeto is null ? ApiResponse<Objeto>.Fail("El objeto no está disponible.")
+            : ApiResponse<Objeto>.Ok(objeto);
+    }
+
+    public async Task<ApiResponse<Objeto>> Reservar(int id, int usuarioId, CancellationToken ct)
+    {
+        var objeto = await _objetoRepository.Reservar(id, usuarioId, ct);
+        return objeto is null ? ApiResponse<Objeto>.Fail("El objeto ya no está disponible.")
+            : ApiResponse<Objeto>.Ok(objeto, "Objeto reservado por 24 horas.");
+    }
+
+    public async Task<ApiResponse<bool>> Entregar(int id, int usuarioId, EntregaRq entrega, CancellationToken ct) =>
+        await _objetoRepository.Entregar(id, usuarioId, entrega, ct) == 1
+        ? ApiResponse<bool>.Ok(true, "Entrega registrada.")
+        : ApiResponse<bool>.Fail("El objeto no está disponible para registrar la entrega.");
+
+    public async Task<ApiResponse<bool>> Eliminar(int id, CancellationToken ct) =>
+        await _objetoRepository.Eliminar(id, ct) == 1 ? ApiResponse<bool>.Ok(true, "Objeto retirado del catálogo.")
+            : ApiResponse<bool>.Fail("El objeto no existe o ya fue retirado.");
 }

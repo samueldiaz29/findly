@@ -8,6 +8,8 @@ import RegistrarObjeto from "./components/RegistrarObjeto";
 import { Link, Route, Routes } from "react-router-dom";
 import ObjetoDetalle from "./components/ObjetoDetalle";
 import ProtectedRoute from "./components/ProtectedRoute";
+import RegistrarEntrega from "./components/RegistrarEntrega";
+import { Entregados, Reservas } from "./components/ListasSeguimiento";
 
 const stateConfig = {
   key: "states",

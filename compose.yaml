@@ -8,6 +8,8 @@ services:
       -password=${MSSQL_SA_PASSWORD}
       -locations=filesystem:/flyway/sql
       -connectRetries=10
+      -placeholders.findlyAdminHash=${FINDLY_ADMIN_HASH:-}
+      -placeholders.findlyClienteHash=${FINDLY_CLIENTE_HASH:-}
       migrate
     volumes:
       - ./database/migrations:/flyway/sql
