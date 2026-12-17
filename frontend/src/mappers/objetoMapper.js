@@ -34,10 +34,24 @@ export function mapObjeto(item = {}) {
     ubicacion: value(item, "ubicacion", "Ubicacion", "lugarHallazgo", "LugarHallazgo") ?? "Ubicación no disponible",
     fecha: formatObjetoDate(date),
     fechaHallazgo,
+    fechaExpiracionReserva: value(item, "fechaExpiracionReserva", "FechaExpiracionReserva"),
+    reservadoPor: value(item, "reservadoPor", "ReservadoPor"),
+    nombreReceptor: value(item, "nombreReceptor", "NombreReceptor"),
+    fechaEntrega: value(item, "fechaEntrega", "FechaEntrega"),
+    entregadoPor: value(item, "entregadoPor", "EntregadoPor"),
     codigo: value(item, "codigo", "Codigo") ?? `FND-${String(value(item, "id", "Id", "objetoId", "ObjetoId") ?? "").padStart(3, "0")}`,
     imagenUrl: normalizeImageUrl(value(item, "imagenUrl", "ImagenUrl", "fotoUrl", "FotoUrl") ?? ""),
     registradoEn: date ? new Date(date).getTime() : 0,
   };
+}
+
+export function formatDetalleDate(input) {
+  if (!input) return "Fecha no disponible";
+  const date = new Date(input);
+  if (Number.isNaN(date.getTime())) return "Fecha no disponible";
+  return new Intl.DateTimeFormat("es-PE", {
+    dateStyle: "medium", timeStyle: "short", hour12: false,
+  }).format(date);
 }
 
 function normalizeImageUrl(url) {

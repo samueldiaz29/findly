@@ -1,212 +1,145 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import CatalogNavbar from "./CatalogNavbar";
 import { useAuth } from "./useAuth";
-import { getObjetoById } from "../services/objetosService";
+import useObjetoDetalle from "../hooks/useObjetoDetalle";
+import { formatDetalleDate } from "../mappers/objetoMapper";
+import { reservarObjeto, retirarObjeto } from "../services/objetosService";
 import "../styles/objeto-detalle.css";
-
-const statusClass = (status) =>
-  String(status || "perdido")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\s+/g, "-");
-
-const detailDate = (input) => {
-  if (!input) return "Fecha no disponible";
-  const date = new Date(input);
-  if (Number.isNaN(date.getTime())) return "Fecha no disponible";
-  return new Intl.DateTimeFormat("es-PE", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  })
-    .format(date)
-    .replace(".", "");
-};
+import "../styles/seguimiento-objetos.css";
 
 export default function ObjetoDetalle() {
   const { id } = useParams();
-  const { isAdmin, isGuest, logout } = useAuth();
-  const [item, setItem] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  return <Detalle key={id} id={id} />;
+}
+
+function Detalle({ id }) {
+  const { token, isAdmin, isCliente } = useAuth();
+  const navigate = useNavigate();
+  const [revision, setRevision] = useState(0);
+  const { objeto, error, cargando } = useObjetoDetalle(id, token, revision);
+  const [confirmada, setConfirmada] = useState(null);
   const [feedback, setFeedback] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+
+  const actualizar = useCallback(() => {
+    setConfirmada(null);
+    setRevision((anterior) => anterior + 1);
+  }, []);
+
+  const item = confirmada ?? objeto;
+  const reservado = item?.estado === "reservado";
+  const disponible = item?.estado === "perdido";
+  const canDeliver = isAdmin && (disponible || reservado);
+
+  async function reservar() {
+    setOcupado(true);
+    setFeedback("");
+    try {
+      setConfirmada(await reservarObjeto(id, token));
+    } catch (error) {
+      setFeedback(error.message);
+      actualizar();
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function retirar() {
+    if (!window.confirm(`¿Retirar «${item.nombre}» del catálogo?`)) return;
+    setOcupado(true);
+    setFeedback("");
+    try {
+      await retirarObjeto(id, token);
+      navigate("/objetos", { state: { notice: "Objeto retirado del catálogo." } });
+    } catch (error) {
+      setFeedback(error.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  return <div className="catalog-shell detail-shell">
+    <CatalogNavbar />
+    <main className="detail-main">
+      <Link to="/objetos" className="detail-back">← Volver a objetos</Link>
+      {feedback && <p className="detail-feedback" role="alert">{feedback}</p>}
+      {cargando ? <DetailSkeleton /> : !item ? (
+        <section className="detail-state">
+          <h1>Objeto no disponible</h1>
+          <p role="alert">{error}</p>
+          <Link className="catalog-primary" to="/objetos">Volver al catálogo</Link>
+        </section>
+      ) : <>
+        <header className="detail-heading"><div><h1>{item.nombre}</h1><p>OBJETO #{item.codigo} <span>·</span> Publicado {formatDetalleDate(item.registradoEn || item.fechaHallazgo)}</p></div><span className={`detail-status status-${item.estado}`}>{item.estadoNombre}</span></header>
+        <div className="detail-layout">
+          <section className="detail-primary-column">
+            <div className={`detail-photo ${!item.imagenUrl || imageFailed ? "has-no-photo" : ""}`}>
+              {item.imagenUrl && !imageFailed ? <img src={item.imagenUrl} alt={item.nombre} onError={() => setImageFailed(true)} /> : <div className="detail-photo-fallback"><span>F</span><small>Fotografía no disponible</small></div>}
+            </div>
+            <article className="detail-card detail-description"><h2>Detalles del objeto</h2><p className="detail-copy">{item.descripcion}</p><div className="detail-facts"><div><span>Lugar del hallazgo</span><strong>{item.ubicacion}</strong></div><div><span>Fecha del hallazgo</span><strong>{formatDetalleDate(item.fechaHallazgo)}</strong></div></div></article>
+          </section>
+          <aside className="detail-card detail-actions-card">
+            {reservado && <>
+              <p className="catalog-eyebrow">RESERVA CONFIRMADA</p>
+              <h2>Lo guardamos para ti.</h2>
+              <p className="detail-intro">Recógelo antes de que termine tu reserva.</p>
+              {item.fechaExpiracionReserva && <CuentaReserva fecha={item.fechaExpiracionReserva} alVencer={actualizar} />}
+              {item.reservadoPor && <p className="seguimiento-reservado-por">Reservado para <strong>{item.reservadoPor}</strong></p>}
+            </>}
+            {disponible && <>
+              <p className="catalog-eyebrow">OBJETO DISPONIBLE</p>
+              <h2>Puede volver contigo.</h2>
+              <div className="detail-reservation-note">
+                <strong>Reserva por 24 horas</strong>
+                <p>Si la reserva vence, el objeto vuelve al catálogo.</p>
+              </div>
+              {isCliente && <button className="detail-reserve-button" type="button" disabled={ocupado} onClick={reservar}>
+                {ocupado ? "Reservando…" : "Reservar objeto por 24 h"}
+              </button>}
+            </>}
+            {item.estado === "entregado" && <>
+              <h2>Entrega registrada</h2>
+              <p className="detail-intro">{formatDetalleDate(item.fechaEntrega)}</p>
+              <Link to="/entregados">Ver historial de entregas</Link>
+            </>}
+            {isAdmin && <div className="seguimiento-gestion">
+              {canDeliver && <Link className="catalog-primary" to={`/objetos/${id}/entrega`}>Registrar entrega</Link>}
+              <button className="detail-deliver-button" type="button" disabled={ocupado} onClick={retirar}>
+                {ocupado ? "Retirando…" : "Retirar objeto"}
+              </button>
+            </div>}
+          </aside>
+        </div>
+      </>}
+    </main>
+    <footer className="catalog-footer"><span>Catálogo conectado con Findly API</span><span>¿Encontraste algo? Ayuda a que vuelva a casa.</span></footer>
+  </div>;
+}
+
+function CuentaReserva({ fecha, alVencer }) {
+  const vencimiento = Date.parse(fecha);
+  const [ahora, setAhora] = useState(Date.now);
+  const segundos = Math.min(24 * 60 * 60, Math.max(0, Math.ceil((vencimiento - ahora) / 1000)));
 
   useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError("");
-    setItem(null);
-    setImageFailed(false);
-    getObjetoById(id)
-      .then((data) => {
-        if (active) setItem(data);
-      })
-      .catch((err) => {
-        if (active) setError(err.message || "No se pudo cargar el objeto.");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    if (!Number.isFinite(vencimiento)) return;
+    const reloj = window.setInterval(() => setAhora(Date.now()), 1000);
+    const fin = window.setTimeout(alVencer, Math.max(0, vencimiento - Date.now()) + 250);
     return () => {
-      active = false;
+      window.clearInterval(reloj);
+      window.clearTimeout(fin);
     };
-  }, [id]);
+  }, [vencimiento, alVencer]);
 
-  const unavailableAction = () => {
-    if (isGuest) {
-      logout();
-      return;
-    }
-    setFeedback(
-      "Esta acción todavía no está disponible: el backend no ofrece el endpoint correspondiente."
-    );
-  };
-
-  const canReserve = isGuest || item?.estado === "perdido";
-  const canDeliver =
-    isGuest ||
-    (isAdmin && (item?.estado === "perdido" || item?.estado === "reservado"));
-
+  if (!Number.isFinite(vencimiento)) return null;
+  const partes = [Math.floor(segundos / 3600), Math.floor(segundos / 60) % 60, segundos % 60];
   return (
-    <div className="catalog-shell detail-shell">
-      <CatalogNavbar />
-      <main className="detail-main">
-        <Link to="/objetos" className="detail-back">
-          ← Volver a objetos
-        </Link>
-        {loading ? (
-          <DetailSkeleton />
-        ) : error ? (
-          <section className="detail-state">
-            <span className="catalog-eyebrow">FINDLY · OBJETOS QUE VUELVEN</span>
-            <h1>No encontramos este objeto</h1>
-            <p>{error}</p>
-            <Link className="catalog-primary" to="/objetos">
-              Volver al catálogo
-            </Link>
-          </section>
-        ) : (
-          <>
-            <header className="detail-heading">
-              <div>
-                <h1>{item.nombre}</h1>
-                <p>
-                  OBJETO #{item.codigo} <span>·</span> Publicado{" "}
-                  {detailDate(item.registradoEn || item.fechaHallazgo)}
-                </p>
-              </div>
-              <span className={`detail-status status-${statusClass(item.estadoNombre)}`}>
-                {item.estadoNombre}
-              </span>
-            </header>
-            {feedback && (
-              <div className="detail-feedback" role="status">
-                {feedback}
-              </div>
-            )}
-            <div className="detail-layout">
-              <section className="detail-primary-column">
-                <div
-                  className={`detail-photo ${!item.imagenUrl || imageFailed ? "has-no-photo" : ""}`}
-                >
-                  {item.imagenUrl && !imageFailed ? (
-                    <img
-                      src={item.imagenUrl}
-                      alt={item.nombre}
-                      onError={() => setImageFailed(true)}
-                    />
-                  ) : (
-                    <div className="detail-photo-fallback">
-                      <span>F</span>
-                      <small>Fotografía no disponible</small>
-                    </div>
-                  )}
-                </div>
-                <article className="detail-card detail-description">
-                  <p className="catalog-eyebrow">CONÓCELO MEJOR</p>
-                  <h2>Los detalles hacen la diferencia</h2>
-                  <p className="detail-copy">{item.descripcion}</p>
-                  <div className="detail-facts">
-                    <div>
-                      <span>Lugar del hallazgo</span>
-                      <strong>{item.ubicacion}</strong>
-                    </div>
-                    <div>
-                      <span>Fecha del hallazgo</span>
-                      <strong>{detailDate(item.fechaHallazgo)}</strong>
-                    </div>
-                  </div>
-                </article>
-              </section>
-              <aside className="detail-card detail-actions-card">
-                <p className="catalog-eyebrow">¿RECONOCES ESTE OBJETO?</p>
-                <h2>Puede volver contigo.</h2>
-                <p className="detail-intro">
-                  {isGuest
-                    ? "Inicia sesión o crea una cuenta para poder reservar este objeto."
-                    : "Si crees que es tuyo, resérvalo y acércate al punto de recogida para verificarlo."}
-                </p>
-                <div className="detail-reservation-note">
-                  <strong>Una reserva. 24 horas.</strong>
-                  <p>
-                    Durante ese tiempo nadie más podrá reservarlo. Si no lo
-                    recoges, volverá a estar disponible.
-                  </p>
-                </div>
-                <button
-                  className="detail-reserve-button"
-                  type="button"
-                  disabled={!canReserve}
-                  onClick={unavailableAction}
-                >
-                  {isGuest
-                    ? "Inicia sesión para reservar"
-                    : item.estado === "reservado"
-                      ? "Objeto reservado"
-                      : item.estado === "entregado"
-                        ? "Objeto entregado"
-                        : item.estado === "eliminado"
-                          ? "Objeto no disponible"
-                          : "Reservar objeto por 24 h"}
-                </button>
-                <small className="detail-action-caption">
-                  Sin costo · Una reserva por objeto
-                </small>
-                <div className="detail-divider" />
-                <p className="detail-management-label">
-                  GESTIÓN DEL PUNTO DE RECOGIDA
-                </p>
-                <button
-                  className="detail-deliver-button"
-                  type="button"
-                  disabled={!canDeliver}
-                  onClick={unavailableAction}
-                >
-                  {isGuest ? "Inicia sesión para gestionar" : "Registrar entrega"}
-                </button>
-                <small className="detail-action-caption">
-                  Solo después de verificar a la persona que lo recoge.
-                </small>
-                {!isAdmin && !isGuest && (
-                  <small className="detail-role-note">
-                    Acción disponible para el personal administrador.
-                  </small>
-                )}
-              </aside>
-            </div>
-          </>
-        )}
-      </main>
-      <footer className="catalog-footer">
-        <span>Catálogo conectado con Findly API</span>
-        <span>¿Encontraste algo? Ayuda a que vuelva a casa.</span>
-      </footer>
+    <div className="seguimiento-contador">
+      <span>Tiempo restante</span>
+      <strong>{partes.map((parte) => String(parte).padStart(2, "0")).join(":")}</strong>
+      <small>Vence el {formatDetalleDate(fecha)}</small>
     </div>
   );
 }
