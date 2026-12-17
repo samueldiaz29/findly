@@ -10,6 +10,7 @@ import {
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(() => getStoredSession());
+  const [isGuest, setIsGuest] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -43,6 +44,7 @@ export function AuthProvider({ children }) {
       const authData = await loginRequest({ correo, password });
       saveStoredSession(authData, remember);
       setSession(authData);
+      setIsGuest(false);
       return { ok: true, data: authData };
     } catch (err) {
       const message = err.message || "No se pudo iniciar sesión.";
@@ -65,6 +67,7 @@ export function AuthProvider({ children }) {
         });
         saveStoredSession(authData, remember);
         setSession(authData);
+        setIsGuest(false);
         return { ok: true, data: authData };
       } catch (err) {
         const message = err.message || "No se pudo completar el registro.";
@@ -77,9 +80,17 @@ export function AuthProvider({ children }) {
     []
   );
 
+  const enterAsGuest = useCallback(() => {
+    clearStoredSession();
+    setSession(null);
+    setError(null);
+    setIsGuest(true);
+  }, []);
+
   const logout = useCallback(() => {
     clearStoredSession();
     setSession(null);
+    setIsGuest(false);
     setError(null);
   }, []);
 
@@ -95,6 +106,7 @@ export function AuthProvider({ children }) {
       roles,
       activeMode,
       isAuthenticated,
+      isGuest,
       isAdmin,
       isCliente,
       loading,
@@ -102,6 +114,7 @@ export function AuthProvider({ children }) {
       hasRole,
       login,
       register,
+      enterAsGuest,
       logout,
       clearError,
     }),
@@ -112,6 +125,7 @@ export function AuthProvider({ children }) {
       roles,
       activeMode,
       isAuthenticated,
+      isGuest,
       isAdmin,
       isCliente,
       loading,
@@ -119,6 +133,7 @@ export function AuthProvider({ children }) {
       hasRole,
       login,
       register,
+      enterAsGuest,
       logout,
       clearError,
     ]
